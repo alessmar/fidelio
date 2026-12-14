@@ -10,8 +10,8 @@ export default defineConfig({
       // lwan has no MIME type for .webmanifest; .json is served as application/json.
       manifestFilename: 'manifest.json',
       manifest: {
-        name: 'Loyalty cards',
-        short_name: 'Cards',
+        name: 'Fidelio',
+        short_name: 'Fidelio',
         description: 'Your loyalty cards, ready to scan at the till.',
         theme_color: '#171717',
         background_color: '#ffffff',
