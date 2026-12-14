@@ -40,10 +40,11 @@ const SCROLL = { flex: 1, minHeight: 0, overflowY: 'auto', paddingInline: 4, mar
 
 // The timeout turns a signal too weak to answer into "offline", so the change waits in the outbox.
 // Can the server be reached right now? Card 0 never exists, so the server answers 404 at once
-// without touching the database, and the offline cache never stores it: any answer means online.
+// without touching the database, and the offline cache never stores it. A 5xx comes from a proxy
+// whose server is down, so it counts as offline.
 const reachable = () =>
   fetch('/api/cards/0', { cache: 'no-store', signal: AbortSignal.timeout(5000) }).then(
-    () => true,
+    (r) => r.status < 500,
     () => false,
   )
 

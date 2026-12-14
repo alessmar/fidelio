@@ -9,7 +9,8 @@ WORKDIR /web
 COPY web/package.json web/package-lock.json ./
 RUN npm ci
 COPY web/ ./
-RUN npm run build
+# The outbox tests run here, so CI fails when they do (Node 22.18+ runs TypeScript directly).
+RUN npm test && npm run build
 
 # Server: the Makefile clones lwan v0.7, applies patches/, links it statically; the API self-check must pass.
 FROM debian:bookworm-slim@sha256:e67eeead736ff7bbe258ef088bff683635c561b1fcfefad0806c1df4ab49ce0e AS build

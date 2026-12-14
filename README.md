@@ -66,6 +66,7 @@ To install: open the `https://<machine>.<tailnet>.ts.net` address, then use Add 
 cd server && make run          # API on :8080
 cd web && npm run dev          # Vite on :5173, proxies /api to :8080
 cd server && make test         # API self-check on a throwaway database
+cd web && npm test             # offline sync tests (Node 22.18+)
 ```
 
 ## Store list

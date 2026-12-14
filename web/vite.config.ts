@@ -28,8 +28,24 @@ export default defineConfig({
         globPatterns: ['**/*.{js,css,html,png,svg,woff2,wasm}'],
         navigateFallbackDenylist: [/^\/api\//],
         // Cards stay available offline at the till: network first, last good list as fallback.
+        // A 5xx (proxy up, server down) is turned into a failure so the fallback is used too.
         runtimeCaching: [
-          { urlPattern: ({ url, request }) => url.pathname === '/api/cards' && request.method === 'GET', handler: 'NetworkFirst', options: { cacheName: 'cards', networkTimeoutSeconds: 3 } },
+          {
+            urlPattern: ({ url, request }) => url.pathname === '/api/cards' && request.method === 'GET',
+            handler: 'NetworkFirst',
+            options: {
+              cacheName: 'cards',
+              networkTimeoutSeconds: 3,
+              plugins: [
+                {
+                  fetchDidSucceed: async ({ response }) => {
+                    if (response.status >= 500) throw new Error(`Server answered ${response.status}`)
+                    return response
+                  },
+                },
+              ],
+            },
+          },
         ],
       },
     }),
