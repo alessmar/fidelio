@@ -1,0 +1,9 @@
+server/vendor/
+server/loyalty-server
+*.db
+*.db-wal
+*.db-shm
+.playwright-mcp/
+
+# Store logos are the brands' own icons: kept locally, not published.
+web/public/logos/

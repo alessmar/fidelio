@@ -1,0 +1,17 @@
+--- a/src/lib/lwan-thread.c
++++ b/src/lib/lwan-thread.c
+@@ -1611,11 +1611,12 @@
+          * use the CPU topology to group two connections per cache line in such
+          * a way that false sharing is avoided.
+          */
+-        schedtbl = calloc(l->thread.count, sizeof(uint32_t));
++        /* Sized for available_cpus: siblings_to_schedtbl() writes that many entries. */
++        schedtbl = calloc(l->available_cpus > l->thread.count ? l->available_cpus : l->thread.count, sizeof(uint32_t));
+         bool adjust_affinity = topology_to_schedtbl(l, schedtbl, l->thread.count);
+ 
+         for (unsigned int i = 0; i < total_conns; i++) {
+-            unsigned int thread_id = schedtbl[i % l->thread.count];
++            unsigned int thread_id = schedtbl[i % l->thread.count] % l->thread.count;
+             l->conns[i].thread = &l->thread.threads[thread_id];
+         }
+ 
