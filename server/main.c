@@ -1,6 +1,8 @@
 #define _GNU_SOURCE
+#include <signal.h>
 #include <stdlib.h>
 #include <sys/resource.h>
+#include <unistd.h>
 #include <string.h>
 #include <sqlite3.h>
 
@@ -152,6 +154,14 @@ static const char *env_or(const char *name, const char *fallback)
     return v && *v ? v : fallback;
 }
 
+/* As PID 1 in a container SIGTERM would be ignored and `docker stop` would wait 10 s.
+ * Exiting at once is safe: SQLite commits are atomic, so no write is ever half done. */
+static void on_sigterm(int sig)
+{
+    (void)sig;
+    _exit(0);
+}
+
 int main(void)
 {
     const char *db_path = env_or("DB_PATH", "loyalty.db");
@@ -208,6 +218,7 @@ int main(void)
     setrlimit(RLIMIT_NOFILE, &(struct rlimit){.rlim_cur = 256, .rlim_max = 256});
     lwan_init_with_config(&l, &config);
     lwan_set_url_map(&l, map);
+    signal(SIGTERM, on_sigterm);
     lwan_main_loop(&l);
     lwan_shutdown(&l);
     sqlite3_close(db);

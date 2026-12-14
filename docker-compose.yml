@@ -1,0 +1,18 @@
+# Start:  docker compose up -d --build
+# There is no login, so the port is published on the loopback address unless you choose another one:
+#   BIND_ADDRESS="$(tailscale ip -4)" docker compose up -d --build
+# PORT picks the host port (default 8080). The cards live in the fidelio-data volume.
+services:
+  fidelio:
+    build: .
+    image: fidelio
+    container_name: fidelio
+    restart: unless-stopped
+    ports:
+      - "${BIND_ADDRESS:-127.0.0.1}:${PORT:-8080}:8080"
+    volumes:
+      - fidelio-data:/data
+
+volumes:
+  fidelio-data:
+    name: fidelio-data

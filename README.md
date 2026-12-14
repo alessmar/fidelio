@@ -1,5 +1,7 @@
 # fidelio
 
+[![CI](https://github.com/alessmar/fidelio/actions/workflows/ci.yml/badge.svg)](https://github.com/alessmar/fidelio/actions/workflows/ci.yml)
+
 Stores personal loyalty cards and shows their barcode at the till. Add a card by scanning it with the phone camera; the barcode type is detected for you. It installs as a PWA and keeps working offline: it shows the last loaded cards, and cards added or changed offline are synced when the server is reachable again. A C server built on [lwan](https://lwan.ws) keeps the cards in SQLite and serves a React frontend built with the [Astryx](https://astryx.atmeta.com/) design system.
 
 There is no authentication: run it only behind your tailnet.
@@ -9,6 +11,33 @@ There is no authentication: run it only behind your tailnet.
 - gcc, cmake, git, pkg-config
 - `libsqlite3-dev`, `zlib1g-dev` (lwan also picks up `libbrotli-dev` / `libdeflate-dev` when present)
 - Node.js 20.19+ for the frontend (the Astryx CLI itself needs Node 22.13+, only for adding themes or reading component docs)
+
+## Run with Docker
+
+```sh
+docker compose up -d --build
+```
+
+Or use the published image, built by CI and pushed to GitHub Container Registry on every push to `main` (`latest`) and on version tags (`v1.2.3`):
+
+```sh
+docker run -d --name fidelio --restart unless-stopped -p 127.0.0.1:8080:8080 -v fidelio-data:/data ghcr.io/alessmar/fidelio:latest
+```
+
+CI builds the image (running the API self-check), then runs `tests/smoke.sh` against it before publishing.
+
+The app is then at http://localhost:8080, with the cards in the `fidelio-data` volume. There is no login, so the port is published on the loopback address; set `BIND_ADDRESS` (e.g. `BIND_ADDRESS="$(tailscale ip -4)"`) to bind another address, and `PORT` to use another host port. Store logos in `web/public/logos/` at build time are included in the image.
+
+To move an existing database into the volume: take a consistent copy (a plain `cp` can miss changes still in the `-wal` file), then copy it in as `fidelio.db`, owned by the container's user (`nobody`, 65534):
+
+```sh
+sqlite3 server/loyalty.db ".backup /tmp/fidelio.db"
+docker compose down
+docker volume create fidelio-data
+docker run --rm -v fidelio-data:/data -v /tmp/fidelio.db:/in.db:ro busybox \
+  sh -c 'cp /in.db /data/fidelio.db && chown -R 65534:65534 /data'
+docker compose up -d
+```
 
 ## Build and run
 
