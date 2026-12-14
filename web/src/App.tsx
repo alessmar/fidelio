@@ -194,7 +194,7 @@ export default function App() {
         <Grid columns={{ minWidth: 220 }} gap={3}>
           {visible.map((card) => (
             <ClickableCard key={card.id} label={`Show ${card.name}`} onClick={() => show(card)}>
-              <HStack gap={3} vAlign="center">
+              <HStack gap={3} vAlign="start">
                 <StoreLogo name={card.name} size="lg" />
                 <VStack gap={1} style={{ minWidth: 0 }}>
                   <Heading level={2} maxLines={1}>{card.name}</Heading>
