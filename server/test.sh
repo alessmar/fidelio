@@ -5,7 +5,7 @@ cd "$(dirname "$0")"
 tmp=$(mktemp -d)
 DB_PATH=$tmp/t.db WEB_ROOT=$tmp LISTEN=localhost:18081 ./loyalty-server >/dev/null 2>&1 &
 pid=$!
-trap 'kill -9 $pid; rm -rf "$tmp"' EXIT
+trap 'kill $pid; wait $pid; rm -rf "$tmp"' EXIT
 sleep 1
 B=http://localhost:18081/api/cards
 fail=0

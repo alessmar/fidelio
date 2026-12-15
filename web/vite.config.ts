@@ -7,7 +7,7 @@ export default defineConfig({
     react(),
     VitePWA({
       registerType: 'autoUpdate',
-      // lwan has no MIME type for .webmanifest; .json is served as application/json.
+      // Served as application/json, which every server knows.
       manifestFilename: 'manifest.json',
       manifest: {
         name: 'Fidelio',

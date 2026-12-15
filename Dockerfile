@@ -12,10 +12,10 @@ COPY web/ ./
 # The outbox tests run here, so CI fails when they do (Node 22.18+ runs TypeScript directly).
 RUN npm test && npm run build
 
-# Server: the Makefile clones lwan v0.7, applies patches/, links it statically; the API self-check must pass.
+# Server: the Makefile clones Kore 4.3.0 and builds it into the binary (no TLS); the API self-check must pass.
 FROM debian:bookworm-slim@sha256:e67eeead736ff7bbe258ef088bff683635c561b1fcfefad0806c1df4ab49ce0e AS build
 RUN apt-get update && apt-get install -y --no-install-recommends \
-      build-essential cmake pkg-config git ca-certificates curl libsqlite3-dev zlib1g-dev \
+      build-essential git ca-certificates curl libsqlite3-dev \
     && rm -rf /var/lib/apt/lists/*
 COPY server/ /src/server/
 RUN make -C /src/server && make -C /src/server test

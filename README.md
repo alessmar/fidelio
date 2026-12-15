@@ -2,14 +2,14 @@
 
 [![CI](https://github.com/alessmar/fidelio/actions/workflows/ci.yml/badge.svg)](https://github.com/alessmar/fidelio/actions/workflows/ci.yml)
 
-Stores personal loyalty cards and shows their barcode at the till. Add a card by scanning it with the phone camera; the barcode type is detected for you. It installs as a PWA and keeps working offline: it shows the last loaded cards, and cards added or changed offline are synced when the server is reachable again. A C server built on [lwan](https://lwan.ws) keeps the cards in SQLite and serves a React frontend built with the [Astryx](https://astryx.atmeta.com/) design system.
+Stores personal loyalty cards and shows their barcode at the till. Add a card by scanning it with the phone camera; the barcode type is detected for you. It installs as a PWA and keeps working offline: it shows the last loaded cards, and cards added or changed offline are synced when the server is reachable again. A C server built on [Kore](https://kore.io) keeps the cards in SQLite and serves a React frontend built with the [Astryx](https://astryx.atmeta.com/) design system.
 
 There is no authentication: run it only behind your tailnet.
 
 ## Requirements
 
-- gcc, cmake, git, pkg-config
-- `libsqlite3-dev`, `zlib1g-dev` (lwan also picks up `libbrotli-dev` / `libdeflate-dev` when present)
+- gcc, make, git
+- `libsqlite3-dev`
 - Node.js 20.19+ for the frontend (the Astryx CLI itself needs Node 22.13+, only for adding themes or reading component docs)
 
 ## Run with Docker
@@ -46,7 +46,7 @@ cd web && npm install && npm run build && cd ..
 cd server && make && ./loyalty-server
 ```
 
-`make` clones lwan v0.7 into `server/vendor/` and links it statically. The app is then at http://localhost:8080.
+`make` clones Kore 4.3.0 into `server/vendor/` and builds it into the binary, without TLS (`tailscale serve` provides HTTPS). The server runs two worker processes; if one dies, Kore starts a new one. The app is then at http://localhost:8080.
 
 Settings come from environment variables:
 
@@ -96,4 +96,4 @@ sqlite3 loyalty.db ".backup loyalty-backup.db"
 
 ## License
 
-GPL-2.0, like lwan.
+GPL-2.0.
