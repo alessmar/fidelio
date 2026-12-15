@@ -16,6 +16,8 @@ $(KORE):
 	git clone --depth 1 --branch 4.3.0 https://github.com/jorisvink/kore.git $@
 	# The parent segfaults restarting a worker that died holding the accept lock.
 	git -C $@ apply $(CURDIR)/patches/kore-unlock.patch
+	# Synology's kernel has no seccomp filter support: run without the sandbox there instead of failing.
+	git -C $@ apply $(CURDIR)/patches/kore-seccomp.patch
 
 clean:
 	rm -f loyalty-server
