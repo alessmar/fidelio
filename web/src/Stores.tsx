@@ -35,6 +35,9 @@ export function StorePicker({ value, onChange }: { value: string; onChange: (nam
       searchSource={source}
       value={value ? { id: value, label: value } : null}
       onChange={(item) => onChange(item?.label ?? '')}
+      // Typed text counts as the name even when no suggestion is tapped. The query empties right
+      // after a pick, so an empty one is ignored; the clear button still empties via onChange.
+      onChangeQuery={(query) => query.trim() && onChange(query.trim())}
       hasEntriesOnFocus
       maxMenuItems={items.length + 1}
       renderItem={(item) =>
