@@ -1,5 +1,5 @@
 import { useEffect, useState, useSyncExternalStore } from 'react'
-import { CloudOff, Pencil, Plus, ScanBarcode, Trash2, Wifi, WifiOff } from 'lucide-react'
+import { CloudOff, CreditCard, Pencil, Plus, ScanBarcode, Trash2, Wifi, WifiOff } from 'lucide-react'
 import { Badge } from '@astryxdesign/core/Badge'
 import { Button } from '@astryxdesign/core/Button'
 import { ClickableCard } from '@astryxdesign/core/ClickableCard'
@@ -179,15 +179,20 @@ export default function App() {
       <HStack justify="between" align="center" gap={3}>
         <VStack gap={1}>
           <Heading level={1}>Fidelio</Heading>
-          {online !== null && (
-            <HStack>
-              {online ? (
+          <HStack gap={2}>
+            {online !== null &&
+              (online ? (
                 <Badge variant="success" icon={<Icon icon={Wifi} />} label="Online" />
               ) : (
                 <Badge variant="warning" icon={<Icon icon={WifiOff} />} label={waiting.length ? `Offline, ${waiting.length} to sync` : 'Offline'} />
-              )}
-            </HStack>
-          )}
+              ))}
+            {all.length > 0 && (
+              <Badge
+                icon={<Icon icon={CreditCard} />}
+                label={query.trim() ? `${visible.length} of ${all.length}` : `${all.length} ${all.length === 1 ? 'card' : 'cards'}`}
+              />
+            )}
+          </HStack>
         </VStack>
         {!phone && <Button variant="primary" label="Add card" icon={<Icon icon={Plus} />} onClick={() => edit(EMPTY)} />}
       </HStack>
