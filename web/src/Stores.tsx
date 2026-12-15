@@ -1,11 +1,11 @@
 import { Avatar } from '@astryxdesign/core/Avatar'
 import { Typeahead, TypeaheadItem, type SearchableItem } from '@astryxdesign/core/Typeahead'
 import list from './stores.json'
+import { fold, search } from './search'
 
 // Common Italian chains; each logo is public/logos/<website>.png. A store without one shows its initials.
 const STORES = list.map(([name, domain]) => ({ name, logo: `/logos/${domain}.png` }))
 
-const fold = (s: string) => s.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase().trim()
 const byName = new Map(STORES.map((s) => [fold(s.name), s]))
 
 export function StoreLogo({ name, size = 'md' }: { name: string; size?: 'sm' | 'md' | 'lg' }) {
@@ -19,7 +19,7 @@ const source = {
   bootstrap: () => items,
   search(query: string) {
     const q = fold(query)
-    const hits = items.filter((i) => fold(i.label).includes(q))
+    const hits = search(items, query, (i) => i.label)
     // Any name works: offer what was typed when it is not exactly a listed store.
     return byName.has(q) || !q ? hits : [...hits, { id: OTHER, label: query.trim() }]
   },

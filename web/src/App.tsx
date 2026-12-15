@@ -14,6 +14,7 @@ import { TextInput } from '@astryxdesign/core/TextInput'
 import { VStack } from '@astryxdesign/core/VStack'
 import { Barcode, Scanner, canDraw, guessFormat } from './Barcode'
 import { StoreLogo, StorePicker } from './Stores'
+import { search } from './search'
 import { type Card, HttpError, enqueue, flush, isOffline, pending, withPending } from './outbox'
 
 type Draft = Omit<Card, 'id'> & { id?: number }
@@ -31,6 +32,17 @@ const usePhone = () =>
     },
     () => matchMedia(PHONE).matches,
   )
+
+// Phones get a round add button that stays in the bottom corner while the list scrolls.
+const FAB = {
+  position: 'fixed',
+  right: 'calc(16px + env(safe-area-inset-right))',
+  bottom: 'calc(16px + env(safe-area-inset-bottom))',
+  width: 56,
+  height: 56,
+  borderRadius: '50%',
+  zIndex: 1,
+} as const
 
 const ELLIPSIS = { overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' } as const
 
@@ -64,7 +76,8 @@ export default function App() {
   const [error, setError] = useState<string | null>(null)
   const [waiting, setWaiting] = useState(pending)
   const [online, setOnline] = useState<boolean | null>(null)
-  const dialogVariant = usePhone() ? 'fullscreen' : 'standard'
+  const phone = usePhone()
+  const dialogVariant = phone ? 'fullscreen' : 'standard'
 
   // Send waiting changes first, then fetch the list (the service worker answers it from cache when offline).
   const reload = async () => {
@@ -148,7 +161,7 @@ export default function App() {
 
   const all = withPending(cards, waiting)
   const unsynced = new Set(waiting.map((op) => op.id))
-  const visible = all.filter((c) => c.name.toLowerCase().includes(query.trim().toLowerCase()))
+  const visible = search(all, query, (c) => c.name)
   // Same rule as the server's unique index: codes compared after trimming spaces.
   const duplicate = draft && all.find((c) => c.id !== draft.id && c.code.trim() === draft.code.trim())
   const codeError = !draft?.code.trim()
@@ -161,10 +174,11 @@ export default function App() {
   const canSave = !!draft && !!draft.name.trim() && !!draft.code.trim() && !codeError
 
   return (
-    <VStack gap={6} padding={6} maxWidth={960} style={{ marginInline: 'auto' }}>
+    // On phones the bottom padding keeps the last card clear of the add button.
+    <VStack gap={6} padding={6} maxWidth={960} style={{ marginInline: 'auto', paddingBottom: phone ? 96 : undefined }}>
       <HStack justify="between" align="center" gap={3}>
         <VStack gap={1}>
-          <Heading level={1}>Loyalty cards</Heading>
+          <Heading level={1}>Fidelio</Heading>
           {online !== null && (
             <HStack>
               {online ? (
@@ -175,7 +189,7 @@ export default function App() {
             </HStack>
           )}
         </VStack>
-        <Button variant="primary" label="Add card" icon={<Icon icon={Plus} />} onClick={() => edit(EMPTY)} />
+        {!phone && <Button variant="primary" label="Add card" icon={<Icon icon={Plus} />} onClick={() => edit(EMPTY)} />}
       </HStack>
 
       {error && <Text color="secondary">{error}</Text>}
@@ -189,7 +203,7 @@ export default function App() {
           actions={<Button variant="primary" label="Add card" onClick={() => edit(EMPTY)} />}
         />
       ) : visible.length === 0 ? (
-        <EmptyState title="No matches" description={`No card name contains "${query}".`} />
+        <EmptyState title="No matches" description={`No card name matches "${query}".`} />
       ) : (
         <Grid columns={{ minWidth: 220 }} gap={3}>
           {visible.map((card) => (
@@ -279,6 +293,8 @@ export default function App() {
           </form>
         )}
       </Dialog>
+
+      {phone && <Button variant="primary" label="Add card" isIconOnly elevation="high" icon={<Icon icon={Plus} size="lg" />} onClick={() => edit(EMPTY)} style={FAB} />}
     </VStack>
   )
 }
