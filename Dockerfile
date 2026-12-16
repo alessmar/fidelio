@@ -34,4 +34,6 @@ ENV LISTEN=0.0.0.0:8080 DB_PATH=/data/fidelio.db WEB_ROOT=/usr/local/share/fidel
 VOLUME /data
 USER 65534:65534
 EXPOSE 8080
+# Shows the container as unhealthy in Portainer when the server stops answering (Docker alone does not restart it).
+HEALTHCHECK --interval=30s --timeout=5s --start-period=10s --retries=3 CMD ["fidelio", "--health"]
 CMD ["fidelio"]

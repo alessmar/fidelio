@@ -38,6 +38,7 @@ expect "app is served" "$(code "$URL/")" 200
 expect "manifest and service worker are served (installable, offline)" "$(code "$URL/manifest.json"):$(code "$URL/sw.js")" 200:200
 wasm=$(curl -s "$URL/sw.js" | grep -o 'assets/zxing_reader[^"]*\.wasm' | head -1)
 expect "the scanner's decoder is bundled" "$([ -n "$wasm" ] && code "$URL/$wasm")" 200
+expect "the health check passes" "$(docker exec "$NAME" fidelio --health && echo healthy)" healthy
 expect "runs as an unprivileged user" "$(docker inspect -f '{{.Config.User}}' "$IMAGE")" 65534:65534
 
 echo "cards"

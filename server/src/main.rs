@@ -9,6 +9,8 @@ use axum::middleware::map_response;
 use axum::response::{IntoResponse, Response};
 use axum::routing::{any, get};
 use rusqlite::{Connection, ErrorCode, ffi};
+use std::io::{Read, Write};
+use std::net::TcpStream;
 use std::sync::{Mutex, OnceLock};
 use std::time::Duration;
 use tokio::signal::unix::{SignalKind, signal};
@@ -159,7 +161,35 @@ fn open(path: &str) -> rusqlite::Result<Connection> {
     Ok(db)
 }
 
+/// `fidelio --health`, the Docker HEALTHCHECK: asks the running server for the card list, as the app does, so a
+/// server that is up but stuck (no answer) or failing (database errors) is reported. Exit status 0 means healthy.
+fn health() -> i32 {
+    let addr = env_or("LISTEN", "localhost:8080").replace("0.0.0.0", "127.0.0.1").replace("[::]", "[::1]");
+    let check = || -> std::io::Result<String> {
+        let mut s = TcpStream::connect(&addr)?;
+        s.set_read_timeout(Some(Duration::from_secs(4)))?;
+        s.write_all(b"GET /api/cards HTTP/1.1\r\nHost: localhost\r\nConnection: close\r\n\r\n")?;
+        let mut status = [0u8; 12]; // "HTTP/1.1 200"
+        s.read_exact(&mut status)?;
+        Ok(String::from_utf8_lossy(&status).into_owned())
+    };
+    match check() {
+        Ok(status) if status.ends_with(" 200") => 0,
+        Ok(status) => {
+            eprintln!("fidelio: unhealthy: {addr} answered {status}");
+            1
+        }
+        Err(e) => {
+            eprintln!("fidelio: unhealthy: no answer from {addr}: {e}");
+            1
+        }
+    }
+}
+
 fn main() {
+    if std::env::args().nth(1).as_deref() == Some("--health") {
+        std::process::exit(health());
+    }
     let path = env_or("DB_PATH", "loyalty.db");
     let db = open(&path).unwrap_or_else(|e| die(format!("cannot open or migrate database {path}: {e}")));
     // After the migration, which rebuilds the table. Fails only if duplicates already exist.

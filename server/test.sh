@@ -28,4 +28,9 @@ check 404 GET /abc
 check 200 DELETE /1
 check 404 DELETE /1
 [ "$(curl -s $B)" = "[]" ] && echo "ok   list empty" || { echo "FAIL list not empty"; fail=1; }
+health() { LISTEN=localhost:18081 target/release/fidelio --health 2>/dev/null; }
+health && echo "ok   health" || { echo "FAIL health: a running server is reported unhealthy"; fail=1; }
+kill -STOP $pid # a stuck server: the port still accepts connections, but nothing answers
+health && { echo "FAIL health: a stuck server is reported healthy"; fail=1; } || echo "ok   health reports a stuck server"
+kill -CONT $pid
 exit $fail
