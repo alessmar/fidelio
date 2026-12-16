@@ -1,8 +1,7 @@
 .git
 **/node_modules
 web/dist
-server/vendor
-server/loyalty-server
+server/target
 *.db
 *.db-*
 .playwright-mcp

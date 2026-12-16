@@ -12,20 +12,17 @@ COPY web/ ./
 # The outbox tests run here, so CI fails when they do (Node 22.18+ runs TypeScript directly).
 RUN npm test && npm run build
 
-# Server: the Makefile clones Kore 4.3.0 and builds it into the binary (no TLS); the API self-check must pass.
-FROM debian:bookworm-slim@sha256:e67eeead736ff7bbe258ef088bff683635c561b1fcfefad0806c1df4ab49ce0e AS build
-RUN apt-get update && apt-get install -y --no-install-recommends \
-      build-essential git ca-certificates curl libsqlite3-dev \
-    && rm -rf /var/lib/apt/lists/*
+# Server: Rust, with SQLite compiled in (no TLS); the API self-check must pass. curl is only for the self-check.
+FROM rust:1-slim-bookworm@sha256:e7e97f5b70b6b2ddad4aa07a235d2cf56863618ea254483aebf9e93fbac6f3bc AS build
+RUN apt-get update && apt-get install -y --no-install-recommends curl && rm -rf /var/lib/apt/lists/*
 COPY server/ /src/server/
-RUN make -C /src/server && make -C /src/server test
+RUN cd /src/server && cargo build --release --locked && ./test.sh
 
 FROM debian:bookworm-slim@sha256:e67eeead736ff7bbe258ef088bff683635c561b1fcfefad0806c1df4ab49ce0e AS rootfs
-RUN apt-get update && apt-get install -y --no-install-recommends libsqlite3-0 && rm -rf /var/lib/apt/lists/*
-COPY --from=build /src/server/loyalty-server /out/usr/local/bin/fidelio
+COPY --from=build /src/server/target/release/fidelio /out/usr/local/bin/fidelio
 COPY --from=web /web/dist/ /out/usr/local/share/fidelio/web/
 RUN set -e; L=/out/lib/x86_64-linux-gnu; mkdir -p $L /out/lib64 /out/data; \
-    # glibc and every library the server links to, plus libgcc_s that glibc dlopen()s for thread cancellation \
+    # glibc and every library the server links to, plus libgcc_s that Rust and glibc need for unwinding \
     { ldd /out/usr/local/bin/fidelio | awk '/=> \//{print $3}'; ls /lib/x86_64-linux-gnu/libgcc_s.so.1; } \
       | sort -u | while read l; do cp -L "$l" $L/; done; \
     cp -L /lib64/ld-linux-x86-64.so.2 $L/; ln -s ../lib/x86_64-linux-gnu/ld-linux-x86-64.so.2 /out/lib64/ld-linux-x86-64.so.2; \

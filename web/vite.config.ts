@@ -50,6 +50,6 @@ export default defineConfig({
       },
     }),
   ],
-  // In dev, the C server (make run in ../server) answers /api.
+  // In dev, the Rust server (cargo run in ../server) answers /api.
   server: { proxy: { '/api': 'http://localhost:8080' } },
 })

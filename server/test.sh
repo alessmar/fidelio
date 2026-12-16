@@ -3,7 +3,7 @@
 set -u
 cd "$(dirname "$0")"
 tmp=$(mktemp -d)
-DB_PATH=$tmp/t.db WEB_ROOT=$tmp LISTEN=localhost:18081 ./loyalty-server >/dev/null 2>&1 &
+DB_PATH=$tmp/t.db WEB_ROOT=$tmp LISTEN=localhost:18081 target/release/fidelio >/dev/null 2>&1 &
 pid=$!
 trap 'kill $pid; wait $pid; rm -rf "$tmp"' EXIT
 sleep 1

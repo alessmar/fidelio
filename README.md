@@ -2,14 +2,13 @@
 
 [![CI](https://github.com/alessmar/fidelio/actions/workflows/ci.yml/badge.svg)](https://github.com/alessmar/fidelio/actions/workflows/ci.yml)
 
-Stores personal loyalty cards and shows their barcode at the till. Add a card by scanning it with the phone camera; the barcode type is detected for you. It installs as a PWA and keeps working offline: it shows the last loaded cards, and cards added or changed offline are synced when the server is reachable again. A C server built on [Kore](https://kore.io) keeps the cards in SQLite and serves a React frontend built with the [Astryx](https://astryx.atmeta.com/) design system.
+Stores personal loyalty cards and shows their barcode at the till. Add a card by scanning it with the phone camera; the barcode type is detected for you. It installs as a PWA and keeps working offline: it shows the last loaded cards, and cards added or changed offline are synced when the server is reachable again. A Rust server ([axum](https://github.com/tokio-rs/axum) and SQLite) keeps the cards and serves a React frontend built with the [Astryx](https://astryx.atmeta.com/) design system.
 
 There is no authentication: run it only behind your tailnet.
 
 ## Requirements
 
-- gcc, make, git
-- `libsqlite3-dev`
+- Rust (stable, edition 2024); SQLite is compiled in
 - Node.js 20.19+ for the frontend (the Astryx CLI itself needs Node 22.13+, only for adding themes or reading component docs)
 
 ## Run with Docker
@@ -43,10 +42,10 @@ docker compose up -d
 
 ```sh
 cd web && npm install && npm run build && cd ..
-cd server && make && ./loyalty-server
+cd server && cargo build --release && target/release/fidelio
 ```
 
-`make` clones Kore 4.3.0 into `server/vendor/` and builds it into the binary, without TLS (`tailscale serve` provides HTTPS). The server runs two worker processes; if one dies, Kore starts a new one. The app is then at http://localhost:8080.
+The server has no TLS (`tailscale serve` provides HTTPS). The app is then at http://localhost:8080.
 
 Settings come from environment variables:
 
@@ -63,9 +62,9 @@ To install: open the `https://<machine>.<tailnet>.ts.net` address, then use Add 
 ## Development
 
 ```sh
-cd server && make run          # API on :8080
+cd server && cargo run          # API on :8080
 cd web && npm run dev          # Vite on :5173, proxies /api to :8080
-cd server && make test         # API self-check on a throwaway database
+cd server && cargo build --release && ./test.sh   # API self-check on a throwaway database
 cd web && npm test             # offline sync tests (Node 22.18+)
 ```
 

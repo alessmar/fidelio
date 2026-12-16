@@ -1,0 +1,17 @@
+[package]
+name = "fidelio"
+version = "0.1.0"
+edition = "2024"
+license = "GPL-2.0-only"
+publish = false
+
+[dependencies]
+axum = { version = "0.8.9", default-features = false, features = ["http1", "tokio"] }
+rusqlite = { version = "0.44.0", features = ["bundled"] }
+tokio = { version = "1.54.2", features = ["rt", "net", "signal"] }
+tower-http = { version = "0.6", features = ["fs"] }
+
+[profile.release]
+lto = true
+codegen-units = 1
+strip = true
