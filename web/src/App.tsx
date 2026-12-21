@@ -13,6 +13,7 @@ import { Text } from '@astryxdesign/core/Text'
 import { TextInput } from '@astryxdesign/core/TextInput'
 import { VStack } from '@astryxdesign/core/VStack'
 import { Barcode, Scanner, canDraw, guessFormat } from './Barcode'
+import { checkDigitError } from './checkDigit'
 import { StoreLogo, StorePicker } from './Stores'
 import { search } from './search'
 import { type Card, HttpError, enqueue, flush, isOffline, pending, withPending } from './outbox'
@@ -171,6 +172,9 @@ export default function App() {
       : !canDraw(draft.format, draft.code)
         ? 'This number cannot be shown as a barcode.'
         : null
+  // A warning only: some stores print numbers that look like a retail barcode without being one.
+  const badDigit = draft && !codeError ? checkDigitError(draft.code) : null
+  const codeWarning = badDigit && `This looks like an ${badDigit.kind} number, but its last digit should be ${badDigit.expected}. Check it for a typo; you can still save it.`
   const canSave = !!draft && !!draft.name.trim() && !!draft.code.trim() && !codeError
 
   return (
@@ -284,7 +288,7 @@ export default function App() {
                     autoComplete="off"
                     value={draft.code}
                     onChange={(code) => setDraft({ ...draft, code, format: guessFormat(code) })}
-                    status={codeError ? { type: 'error', message: codeError } : undefined}
+                    status={codeError ? { type: 'error', message: codeError } : codeWarning ? { type: 'warning', message: codeWarning } : undefined}
                   />
                   <Button label={draft.code ? 'Scan again' : 'Scan with camera'} icon={<Icon icon={ScanBarcode} />} onClick={() => setScanning(true)} />
                   <TextInput label="Notes" isOptional value={draft.notes} onChange={(notes) => setDraft({ ...draft, notes })} />
