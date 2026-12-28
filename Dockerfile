@@ -18,7 +18,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends curl && rm -rf 
 COPY server/ /src/server/
 RUN cd /src/server && cargo build --release --locked && ./test.sh
 
-FROM debian:bookworm-slim@sha256:e67eeead736ff7bbe258ef088bff683635c561b1fcfefad0806c1df4ab49ce0e AS rootfs
+FROM debian:bookworm-slim@sha256:8fc23199a66929a35c183c2592c022cd5a99f07fd512fc0e1b9cee4b7329fe2c AS rootfs
 COPY --from=build /src/server/target/release/fidelio /out/usr/local/bin/fidelio
 COPY --from=web /web/dist/ /out/usr/local/share/fidelio/web/
 RUN set -e; L=/out/lib/x86_64-linux-gnu; mkdir -p $L /out/lib64 /out/data; \
