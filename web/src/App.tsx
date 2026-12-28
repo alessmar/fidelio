@@ -68,7 +68,9 @@ async function api(path = '', init?: RequestInit) {
 }
 
 export default function App() {
-  const [cards, setCards] = useState<Card[]>([])
+  // The last list shows at once on open; the fresh one from the server replaces it a moment later.
+  const [cards, setCards] = useState<Card[]>(() => JSON.parse(localStorage.getItem('cards') ?? '[]'))
+  useEffect(() => localStorage.setItem('cards', JSON.stringify(cards)), [cards])
   const [query, setQuery] = useState('')
   const [shown, setShown] = useState<Card | null>(null)
   const [draft, setDraft] = useState<Draft | null>(null)
